@@ -1,0 +1,60 @@
+
+import { useApp } from "../context/AppContext";
+
+export default function SessionHistory() {
+  const { state } = useApp();
+
+  const totalMinutes = Math.floor(
+    state.sessions.reduce(
+      (total, session) => total + session.duration,
+      0
+    ) / 60
+  );
+
+  const recentSessions = [...state.sessions].reverse().slice(0, 5);
+
+  return (
+    <section className="panel">
+      <div className="section-heading">
+        <div>
+          <h3>Study History</h3>
+          <p>Your recent focus sessions</p>
+        </div>
+        <span>📚</span>
+      </div>
+
+      <div className="study-total">
+        <strong>{totalMinutes}</strong>
+        <span>Total study minutes</span>
+      </div>
+
+      {recentSessions.length === 0 ? (
+        <p className="empty-state">
+          No study sessions yet. Start your first session!
+        </p>
+      ) : (
+        <div className="session-list">
+          {recentSessions.map((session) => {
+            const subject = state.subjects.find(
+              (item) => item.id === session.subjectId
+            );
+
+            return (
+              <div className="session-item" key={session.id}>
+                <div>
+                  <strong>{subject?.name || "Study session"}</strong>
+                  <small>
+                    {new Date(session.date).toLocaleDateString()}
+                  </small>
+                </div>
+                <span>
+                  {Math.floor(session.duration / 60)} min
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </section>
+  );
+}
