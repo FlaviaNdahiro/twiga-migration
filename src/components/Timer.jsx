@@ -4,22 +4,22 @@ import { useApp } from "../context/AppContext";
 
 export default function Timer() {
   const { state, dispatch } = useApp();
+
   const [subjectId, setSubjectId] = useState(
     state.subjects[0]?.id || ""
   );
-  const [seconds, setSeconds] = useState(0);
+
+  const seconds = state.timer.elapsedSeconds || 0;
 
   useEffect(() => {
     if (!state.timer.running) return;
 
     const interval = setInterval(() => {
-      setSeconds(
-        Math.floor((Date.now() - state.timer.startedAt) / 1000)
-      );
+      dispatch({ type: "TICK_TIMER" });
     }, 1000);
 
     return () => clearInterval(interval);
-  }, [state.timer.running, state.timer.startedAt]);
+  }, [state.timer.running, dispatch]);
 
   function startTimer() {
     dispatch({
@@ -29,24 +29,21 @@ export default function Timer() {
   }
 
   function stopTimer() {
-    const elapsedSeconds = Math.floor(
-      (Date.now() - state.timer.startedAt) / 1000
-    );
-
     dispatch({
       type: "STOP_TIMER",
       session: {
         id: Date.now(),
         subjectId: state.timer.subjectId,
-        duration: elapsedSeconds,
+        duration: seconds,
         date: new Date().toISOString(),
       },
     });
-
-    setSeconds(0);
   }
 
-  const minutes = String(Math.floor(seconds / 60)).padStart(2, "0");
+  const minutes = String(
+    Math.floor(seconds / 60)
+  ).padStart(2, "0");
+
   const remainingSeconds = String(seconds % 60).padStart(2, "0");
 
   return (
@@ -56,7 +53,7 @@ export default function Timer() {
           <h3>Focus Timer</h3>
           <p>Make every study minute count</p>
         </div>
-        <span>🍅</span>
+        <span>⏱️</span>
       </div>
 
       <div className="timer-display">

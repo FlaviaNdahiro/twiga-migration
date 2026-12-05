@@ -46,6 +46,9 @@ export const initialState = {
 
   timer: {
     running: false,
+    startedAt: null,
+    subjectId: null,
+    elapsedSeconds: 0,
   },
 
   sessions: [],

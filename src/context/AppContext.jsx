@@ -15,7 +15,16 @@ function loadFromStorage() {
     const saved = localStorage.getItem("twiga");
 
     if (saved) {
-      return { ...initialState, ...JSON.parse(saved) };
+      const parsed = JSON.parse(saved);
+
+      return {
+        ...initialState,
+        ...parsed,
+        timer: {
+          ...initialState.timer,
+          ...parsed.timer,
+        },
+      };
     }
   } catch (error) {
     console.error("Could not load Twiga data:", error);
@@ -57,10 +66,16 @@ function appReducer(state, action) {
       };
 
     case "SET_FILTER":
-      return { ...state, filter: action.filter };
+      return {
+        ...state,
+        filter: action.filter,
+      };
 
     case "SET_SEARCH":
-      return { ...state, search: action.search };
+      return {
+        ...state,
+        search: action.search,
+      };
 
     case "START_TIMER":
       return {
@@ -69,13 +84,28 @@ function appReducer(state, action) {
           running: true,
           startedAt: Date.now(),
           subjectId: action.subjectId,
+          elapsedSeconds: 0,
+        },
+      };
+
+    case "TICK_TIMER":
+      return {
+        ...state,
+        timer: {
+          ...state.timer,
+          elapsedSeconds: state.timer.elapsedSeconds + 1,
         },
       };
 
     case "STOP_TIMER":
       return {
         ...state,
-        timer: { running: false },
+        timer: {
+          running: false,
+          startedAt: null,
+          subjectId: null,
+          elapsedSeconds: 0,
+        },
         sessions: [...state.sessions, action.session],
       };
 
@@ -86,10 +116,16 @@ function appReducer(state, action) {
       };
 
     case "LOGIN":
-      return { ...state, user: action.user };
+      return {
+        ...state,
+        user: action.user,
+      };
 
     case "LOGOUT":
-      return { ...state, user: null };
+      return {
+        ...state,
+        user: null,
+      };
 
     default:
       return state;
