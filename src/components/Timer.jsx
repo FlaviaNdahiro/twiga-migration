@@ -1,43 +1,52 @@
 
 import { useEffect, useState } from "react";
-import { useApp } from "../context/AppContext";
+import { useDispatch, useSelector } from "react-redux";
+
+import {
+  timerStarted,
+  timerStopped,
+} from "../features/timer/timerSlice";
 
 export default function Timer() {
-  const { state, dispatch } = useApp();
+  const dispatch = useDispatch();
+
+  const subjects = useSelector((state) => state.subjects);
+  const timer = useSelector((state) => state.timer);
 
   const [subjectId, setSubjectId] = useState(
-    state.subjects[0]?.id || ""
+    subjects[0]?.id || ""
   );
 
-  const seconds = state.timer.elapsedSeconds || 0;
+  const [now, setNow] = useState(Date.now());
 
   useEffect(() => {
-    if (!state.timer.running) return;
+    if (!timer.running) return;
 
     const interval = setInterval(() => {
-      dispatch({ type: "TICK_TIMER" });
+      setNow(Date.now());
     }, 1000);
 
     return () => clearInterval(interval);
-  }, [state.timer.running, dispatch]);
+  }, [timer.running]);
+
+  const seconds = timer.running && timer.startedAt
+    ? Math.floor((now - timer.startedAt) / 1000)
+    : 0;
 
   function startTimer() {
-    dispatch({
-      type: "START_TIMER",
-      subjectId: Number(subjectId),
-    });
+    if (!subjectId) return;
+
+    dispatch(timerStarted(Number(subjectId)));
+    setNow(Date.now());
   }
 
   function stopTimer() {
-    dispatch({
-      type: "STOP_TIMER",
-      session: {
-        id: Date.now(),
-        subjectId: state.timer.subjectId,
-        duration: seconds,
-        date: new Date().toISOString(),
-      },
-    });
+    dispatch(
+      timerStopped({
+        startedAt: timer.startedAt,
+        subjectId: timer.subjectId,
+      })
+    );
   }
 
   const minutes = String(
@@ -60,20 +69,25 @@ export default function Timer() {
         {minutes}:{remainingSeconds}
       </div>
 
-      {!state.timer.running ? (
+      {!timer.running ? (
         <>
           <select
             value={subjectId}
             onChange={(e) => setSubjectId(e.target.value)}
+            disabled={subjects.length === 0}
           >
-            {state.subjects.map((subject) => (
+            {subjects.map((subject) => (
               <option key={subject.id} value={subject.id}>
                 {subject.name}
               </option>
             ))}
           </select>
 
-          <button className="primary-button" onClick={startTimer}>
+          <button
+            className="primary-button"
+            onClick={startTimer}
+            disabled={subjects.length === 0}
+          >
             Start studying
           </button>
         </>

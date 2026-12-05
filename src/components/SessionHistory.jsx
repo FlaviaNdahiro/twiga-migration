@@ -1,17 +1,20 @@
 
-import { useApp } from "../context/AppContext";
+import { useSelector } from "react-redux";
 
 export default function SessionHistory() {
-  const { state } = useApp();
+  const sessions = useSelector((state) => state.sessions);
+  const subjects = useSelector((state) => state.subjects);
 
   const totalMinutes = Math.floor(
-    state.sessions.reduce(
+    sessions.reduce(
       (total, session) => total + session.duration,
       0
     ) / 60
   );
 
-  const recentSessions = [...state.sessions].reverse().slice(0, 5);
+  const recentSessions = [...sessions]
+    .reverse()
+    .slice(0, 5);
 
   return (
     <section className="panel">
@@ -35,18 +38,22 @@ export default function SessionHistory() {
       ) : (
         <div className="session-list">
           {recentSessions.map((session) => {
-            const subject = state.subjects.find(
+            const subject = subjects.find(
               (item) => item.id === session.subjectId
             );
 
             return (
               <div className="session-item" key={session.id}>
                 <div>
-                  <strong>{subject?.name || "Study session"}</strong>
+                  <strong>
+                    {subject?.name || "Study session"}
+                  </strong>
+
                   <small>
                     {new Date(session.date).toLocaleDateString()}
                   </small>
                 </div>
+
                 <span>
                   {Math.floor(session.duration / 60)} min
                 </span>
