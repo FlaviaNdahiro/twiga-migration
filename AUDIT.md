@@ -1,8 +1,9 @@
+
 # Twiga Study Planner — Context Performance Audit
 
 ## 1. Original Architecture
 
-The original Twiga study planner uses React Context API, `useReducer`, and `useEffect` to manage application state.
+The application uses React Context API, useReducer, and useEffect to manage global state.
 
 The global state contains:
 - User authentication
@@ -14,16 +15,16 @@ The global state contains:
 - Focus timer
 - Study sessions
 
-The application saves the entire state to localStorage whenever the state changes.
+The entire state is saved to localStorage whenever it changes.
 
 ## 2. Performance Problems Identified
 
-1. **Unnecessary re-renders:** Components consuming the same Context can re-render whenever the provider value changes, even when they do not need the updated state.
-2. **New provider value:** The provider creates a new `{ state, dispatch }` object on every render.
-3. **Impure reducer:** `Date.now()` is called inside the reducer, making the reducer impure.
-4. **Search in global state:** Search input changes update the global Context, although search is only needed by the task list.
-5. **Frequent persistence:** The entire state is saved to localStorage after every state update, including timer ticks.
-6. **Limited debugging:** The original Context implementation does not provide Redux DevTools action history.
+1. Components consuming the same Context can re-render when the provider value changes.
+2. The provider creates a new `{ state, dispatch }` object on every render.
+3. Date.now() is called inside the reducer, making it impure.
+4. Search input is stored globally even though it is only needed by the task list.
+5. The entire state is saved to localStorage after every update, including timer ticks.
+6. Context does not provide built-in Redux-style action history.
 
 ## 3. State Placement Review
 
@@ -39,15 +40,30 @@ The application saves the entire state to localStorage whenever the state change
 
 ## 4. Audit Measurements
 
-Measurements will be recorded using React Developer Tools before and after the Redux migration.
+### Search Test
 
-| Test | Result |
-|---|---|
-| Search input re-renders | To be measured |
-| Timer ticking re-renders | To be measured |
-| Profile typing commit time | To be measured |
-| LocalStorage writes during timer | To be measured |
+React Developer Tools Profiler was used while testing task search.
+
+| Component | Recorded render time |
+|---|---:|
+| TaskList | 6.9 ms |
+| Dashboard | 5.5 ms |
+| AppProvider | 2.8 ms |
+| SubjectList | 2.5 ms |
+| App | 2.1 ms |
+| SessionHistory | 2.0 ms |
+| Timer | 2.0 ms |
+
+Observation: Components outside the task search feature also rendered during the search test.
+
+### Timer Test
+
+The timer was tested manually. It started, counted seconds, and stopped successfully.
+
+Profiler measurements for the timer test were not captured.
 
 ## 5. Conclusion
 
-The original Context implementation is suitable for a small application, but managing unrelated state in one provider can cause unnecessary re-renders and make debugging difficult. The Redux Toolkit migration will introduce clearer state organization, selectors, and improved debugging.
+The search test showed that updating global Context state caused several components to render, including components unrelated to task searching.
+
+The Redux Toolkit migration will organize global state into slices, use selectors, and move temporary UI state closer to the components that need it.
