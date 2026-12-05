@@ -1,9 +1,17 @@
 
 import { useSelector } from "react-redux";
 
+import {
+  selectMinutesPerSubjectThisWeek,
+} from "../features/sessions/sessionsSelectors";
+
 export default function SessionHistory() {
   const sessions = useSelector((state) => state.sessions);
   const subjects = useSelector((state) => state.subjects);
+
+  const weeklyMinutes = useSelector(
+    selectMinutesPerSubjectThisWeek
+  );
 
   const totalMinutes = Math.floor(
     sessions.reduce(
@@ -30,6 +38,19 @@ export default function SessionHistory() {
         <strong>{totalMinutes}</strong>
         <span>Total study minutes</span>
       </div>
+
+      <h4>This Week by Subject</h4>
+
+      <div className="session-list">
+        {weeklyMinutes.map((item) => (
+          <div className="session-item" key={item.subjectId}>
+            <strong>{item.subjectName}</strong>
+            <span>{item.minutes} min</span>
+          </div>
+        ))}
+      </div>
+
+      <h4>Recent Sessions</h4>
 
       {recentSessions.length === 0 ? (
         <p className="empty-state">
