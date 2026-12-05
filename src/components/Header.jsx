@@ -1,13 +1,13 @@
 
-import { useApp } from "../context/AppContext";
 import { useDispatch, useSelector } from "react-redux";
 import { toggleTheme } from "../features/ui/uiSlice";
+import { loggedOut } from "../features/auth/authSlice";
 
 export default function Header() {
-  const { state, dispatch } = useApp();
+  const dispatch = useDispatch();
 
-  const reduxDispatch = useDispatch();
   const theme = useSelector((state) => state.ui.theme);
+  const user = useSelector((state) => state.auth.user);
 
   return (
     <header className="header">
@@ -21,20 +21,20 @@ export default function Header() {
 
       <div className="header-actions">
         <span className="welcome">
-          Hello, {state.user?.name || "Student"}
+          Hello, {user?.name || "Student"}
         </span>
 
         <button
           className="theme-button"
-          onClick={() => reduxDispatch(toggleTheme())}
+          onClick={() => dispatch(toggleTheme())}
         >
           {theme === "light" ? "🌙" : "☀️"}
         </button>
 
-        {state.user && (
+        {user && (
           <button
             className="logout-button"
-            onClick={() => dispatch({ type: "LOGOUT" })}
+            onClick={() => dispatch(loggedOut())}
           >
             Logout
           </button>
