@@ -1,5 +1,7 @@
 
 import { useApp } from "../context/AppContext";
+import { useSelector } from "react-redux";
+
 import Header from "./Header";
 import SubjectList from "./SubjectList";
 import TaskList from "./TaskList";
@@ -9,6 +11,8 @@ import SessionHistory from "./SessionHistory";
 export default function Dashboard() {
   const { state } = useApp();
 
+  const theme = useSelector((state) => state.ui.theme);
+
   const completed = state.tasks.filter((task) => task.done).length;
   const pending = state.tasks.length - completed;
 
@@ -17,7 +21,7 @@ export default function Dashboard() {
     : 0;
 
   return (
-    <div className={`app-shell ${state.theme}`}>
+    <div className={`app-shell ${theme}`}>
       <Header />
 
       <main className="dashboard">

@@ -1,9 +1,9 @@
 
 import { configureStore } from "@reduxjs/toolkit";
-
-// Temporary reducer while we migrate the application gradually.
-const migrationReducer = (state = {}) => state;
+import uiReducer from "../features/ui/uiSlice";
 
 export const store = configureStore({
-  reducer: migrationReducer,
+  reducer: {
+    ui: uiReducer,
+  },
 });

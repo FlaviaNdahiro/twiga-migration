@@ -109,12 +109,6 @@ function appReducer(state, action) {
         sessions: [...state.sessions, action.session],
       };
 
-    case "TOGGLE_THEME":
-      return {
-        ...state,
-        theme: state.theme === "dark" ? "light" : "dark",
-      };
-
     case "LOGIN":
       return {
         ...state,

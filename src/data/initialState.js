@@ -6,8 +6,6 @@ export const initialState = {
     role: "student",
   },
 
-  theme: "light",
-
   subjects: [
     { id: 1, name: "Mathematics", color: "#6366f1" },
     { id: 2, name: "Computer Science", color: "#0d9488" },

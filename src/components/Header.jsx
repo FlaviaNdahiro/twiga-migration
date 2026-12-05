@@ -1,8 +1,13 @@
 
 import { useApp } from "../context/AppContext";
+import { useDispatch, useSelector } from "react-redux";
+import { toggleTheme } from "../features/ui/uiSlice";
 
 export default function Header() {
   const { state, dispatch } = useApp();
+
+  const reduxDispatch = useDispatch();
+  const theme = useSelector((state) => state.ui.theme);
 
   return (
     <header className="header">
@@ -21,9 +26,9 @@ export default function Header() {
 
         <button
           className="theme-button"
-          onClick={() => dispatch({ type: "TOGGLE_THEME" })}
+          onClick={() => reduxDispatch(toggleTheme())}
         >
-          {state.theme === "light" ? "🌙" : "☀️"}
+          {theme === "light" ? "🌙" : "☀️"}
         </button>
 
         {state.user && (
