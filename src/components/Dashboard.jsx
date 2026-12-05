@@ -2,6 +2,8 @@
 import { useApp } from "../context/AppContext";
 import { useSelector } from "react-redux";
 
+import { selectCompletedCount } from "../features/tasks/tasksSelectors";
+
 import Header from "./Header";
 import SubjectList from "./SubjectList";
 import TaskList from "./TaskList";
@@ -11,14 +13,21 @@ import SessionHistory from "./SessionHistory";
 export default function Dashboard() {
   const { state } = useApp();
 
-  const theme = useSelector((state) => state.ui.theme);
+  // Get tasks from Redux
+  const tasks = useSelector((state) => state.tasks);
 
-  const completed = state.tasks.filter((task) => task.done).length;
-  const pending = state.tasks.length - completed;
+  // Get completed task count using a memoized selector
+  const completed = useSelector(selectCompletedCount);
 
-  const progress = state.tasks.length
-    ? Math.round((completed / state.tasks.length) * 100)
+  // Calculate dashboard statistics
+  const pending = tasks.length - completed;
+
+  const progress = tasks.length
+    ? Math.round((completed / tasks.length) * 100)
     : 0;
+
+  // Get theme from Redux
+  const theme = useSelector((state) => state.ui.theme);
 
   return (
     <div className={`app-shell ${theme}`}>
@@ -28,16 +37,21 @@ export default function Dashboard() {
         <section className="welcome-section">
           <div>
             <span className="eyebrow">YOUR LEARNING SPACE</span>
-            <h1>Welcome back, {state.user?.name || "Student"}!</h1>
-            <p>Small steps every day lead to big achievements.</p>
+            <h1>
+              Welcome back, {state.user?.name || "Student"}!
+            </h1>
+            <p>
+              Small steps every day lead to big achievements.
+            </p>
           </div>
+
           <div className="welcome-icon">🎓</div>
         </section>
 
         <section className="stats-grid">
           <article className="stat-card">
             <span>Total Tasks</span>
-            <strong>{state.tasks.length}</strong>
+            <strong>{tasks.length}</strong>
             <small>All your study goals</small>
           </article>
 
